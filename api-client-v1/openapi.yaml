@@ -3,7 +3,7 @@ openapi: 3.1.0
 info:
   title: Smartofood Client API
   description: Клиентский АПИ Smartofood
-  version: 1.30.1
+  version: 1.31.0
   contact:
     url: https://smartofood.ru
     email: support@smartofood.ru
@@ -3158,61 +3158,6 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailableError'
-  /cart:calculateDelivery:
-    post:
-      tags:
-        - Корзина
-      summary: Расчет параметров доставки для корзины
-      deprecated: true
-      description: Определяет доступные параметры доставки по городу и адресу без расчета суммы заказа
-      parameters:
-        - $ref: '#/components/parameters/Lang'
-        - $ref: '#/components/parameters/UserAgent'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - city_id
-                - address
-              properties:
-                city_id:
-                  $ref: '#/components/schemas/CityId'
-                address:
-                  type: string
-                  description: Адрес доставки
-                  example: 127642, г Москва, ул Сухонская, д 11, кв 89
-                on_time:
-                  type: string
-                  description: Доставка на время
-                  example: '2024-10-25 14:30:00'
-      responses:
-        '200':
-          description: Параметры доставки
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CalculateCartDelivery'
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '402':
-          $ref: '#/components/responses/PaymentRequiredError'
-        '403':
-          $ref: '#/components/responses/ForbiddenError'
-        '404':
-          $ref: '#/components/responses/NotFoundError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '423':
-          $ref: '#/components/responses/LockedError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailableError'
   /cart:calculateSlots:
     post:
       tags:
@@ -3259,63 +3204,6 @@ paths:
                 $ref: '#/components/schemas/CartCalculateSlots'
         '400':
           $ref: '#/components/responses/BadRequestError'
-        '402':
-          $ref: '#/components/responses/PaymentRequiredError'
-        '403':
-          $ref: '#/components/responses/ForbiddenError'
-        '404':
-          $ref: '#/components/responses/NotFoundError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '423':
-          $ref: '#/components/responses/LockedError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailableError'
-  /orders/{order_guid}:calculateDelivery:
-    post:
-      tags:
-        - Оформление заказа
-      summary: Расчет доставки для заказа
-      deprecated: true
-      description: Рассчитывает параметры доставки для заказа по адресу
-      security:
-        - BearerAuth: [ ]
-      parameters:
-        - $ref: '#/components/parameters/OrderGuid'
-        - $ref: '#/components/parameters/Lang'
-        - $ref: '#/components/parameters/UserAgent'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - address
-              properties:
-                address:
-                  type: string
-                  description: Адрес доставки
-                  example: 127642, г Москва, ул Сухонская, д 11, кв 89
-                on_time:
-                  type: string
-                  description: Доставка на время
-                  example: '2024-10-25 14:30:00'
-      responses:
-        '200':
-          description: Параметры доставки
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CalculateDelivery'
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
         '402':
           $ref: '#/components/responses/PaymentRequiredError'
         '403':
@@ -3796,73 +3684,6 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailableError'
-  /orders/ontime-list:
-    get:
-      tags:
-        - Информация о заказах
-      summary: Список доступных часов для заказа на время
-      deprecated: true
-      description: При передаче параметра city_id - возвращает доступные часы для
-        заказа доставки на время указанного города, при передаче shop_id - возвращает
-        доступные часы для заказа самовывоза на время указанного заведения
-      security:
-        - BearerAuth: [ ]
-      parameters:
-        - in: query
-          name: city_id
-          description: Идентификатор города
-          required: false
-          schema:
-            type: integer
-            example: 1
-        - in: query
-          name: shop_id
-          description: Идентификатор заведения
-          required: false
-          schema:
-            type: integer
-            example: 1
-        - $ref: '#/components/parameters/Lang'
-        - $ref: '#/components/parameters/UserAgent'
-      responses:
-        '200':
-          description: Список доступных часов, если null - заказ на время недоступен
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - list
-                properties:
-                  list:
-                    type: object
-                    description: Список доступных часов для заказа на время
-                    nullable: true
-                    properties:
-                      '':
-                        type: string
-                        description: Возможен прием заказа на текущее время
-                        example: 'Ближайшее'
-                      '2024-10-25 15:45:00':
-                        type: string
-                        description: Доступное время заказа на время
-                        example: 25.10.2024, 15:45
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
-        '402':
-          $ref: '#/components/responses/PaymentRequiredError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '423':
-          $ref: '#/components/responses/LockedError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailableError'
   /orders/reviews-presets:
     get:
       tags:
@@ -4215,60 +4036,6 @@ paths:
           $ref: '#/components/responses/UnauthorizedError'
         '402':
           $ref: '#/components/responses/PaymentRequiredError'
-        '404':
-          $ref: '#/components/responses/NotFoundError'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '423':
-          $ref: '#/components/responses/LockedError'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-        '503':
-          $ref: '#/components/responses/ServiceUnavailableError'
-  /orders/{order_guid}/delivery-params:
-    get:
-      deprecated: true
-      tags:
-        - Информация о заказах
-      summary: Параметры доставки для заказа
-      description: Возвращает параметры доставки для заказа по адресу
-      security:
-        - BearerAuth: [ ]
-      parameters:
-        - $ref: '#/components/parameters/OrderGuid'
-        - in: query
-          name: address
-          description: Адрес доставки
-          required: true
-          schema:
-            type: string
-            example: 127642, г Москва, ул Сухонская, д 11, кв 89
-        - in: query
-          name: on_time
-          description: Доставка на время
-          required: false
-          schema:
-            type: string
-            example: '2024-10-25 14:30:00'
-        - $ref: '#/components/parameters/Lang'
-        - $ref: '#/components/parameters/UserAgent'
-      responses:
-        '200':
-          description: Параметры доставки
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DeliveryParam'
-        '400':
-          $ref: '#/components/responses/BadRequestError'
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
-        '402':
-          $ref: '#/components/responses/PaymentRequiredError'
-        '403':
-          $ref: '#/components/responses/ForbiddenError'
         '404':
           $ref: '#/components/responses/NotFoundError'
         '409':
@@ -9419,10 +9186,6 @@ components:
           $ref: '#/components/schemas/IsOutOfZones'
         is_can_delivery:
           $ref: '#/components/schemas/IsCanDelivery'
-        external_delivery:
-          type: object
-          description: Выбранное предложение внешнего курьерского сервиса без служебного payload
-          additionalProperties: true
         is_default:
           type: boolean
           description: Использованы стандартные параметры доставки заведения
